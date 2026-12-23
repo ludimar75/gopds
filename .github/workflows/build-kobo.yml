@@ -1,0 +1,28 @@
+name: Build GoPDS for Kobo ARMv7
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build ARMv7 binary
+        env:
+          CGO_ENABLED: 0
+          GOOS: linux
+          GOARCH: arm
+          GOARM: 7
+        run: go build -ldflags="-s -w" -o gopds-linux-armv7 ./cmd/gopds
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gopds-linux-armv7
+          path: gopds-linux-armv7
